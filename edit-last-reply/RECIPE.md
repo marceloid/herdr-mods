@@ -6,12 +6,15 @@ Extracts the focused coding agent's last response as clean Markdown and opens it
 
 - A compact 320x48 px top popup pill (`#popover` background, 1 px `border`, 8 px radius, accent pencil glyph `✎`, `"Extraindo última resposta…"`) that appears briefly while extraction runs and closes automatically once the split opens.
 - A right split terminal pane running the user's default terminal editor (`omarchy-launch-editor --terminal`, falling back to `$VISUAL`, `$EDITOR`, or `nvim`) with the extracted Markdown response.
-- After exiting the editor, an interactive exit menu (`gum choose`, with a plain single-key fallback) showing the extraction source, line count, and character count, offering five actions:
-  1. Copy to clipboard (`wl-copy` / `xclip` / `pbcopy`)
-  2. Send back to the agent (`hc send <terminal> -- <content>`)
-  3. Save to a `.md` file (editable path defaulting to `<cwd>/resposta-YYYYMMDD-HHMMSS.md`, also copying the saved path to the clipboard)
-  4. Return to editor
-  5. Discard and close
+- After exiting the editor, the split pane closes and a centered 540x492 px native Herdr dialog (`kind: "dialog"`) opens over the workspace with:
+  - Header with source label, line count, character count, and `Esc` badge.
+  - A compact preview box showing the first 3 non-empty lines of the edited Markdown.
+  - Five selectable action cards supporting direct number keys (`1`–`5`), mnemonic letters (`C`/`E`/`S`/`V`/`D`), `↑`/`↓` or `j`/`k` + `Enter`, and mouse clicks:
+    1. `1` / `C` — Copy to clipboard (`wl-copy` / `xclip` / `pbcopy`)
+    2. `2` / `E` — Send back to the agent (`hc send <terminal> -- <content>`)
+    3. `3` / `S` — Save to a `.md` file (inline native `Input` pre-filled with `<cwd>/resposta-YYYYMMDD-HHMMSS.md`, also copying the saved path to the clipboard)
+    4. `4` / `V` — Return to editor (reopens the same draft file in the right split)
+    5. `5` / `D` — Discard and close
 
 ## How it behaves
 
@@ -31,9 +34,9 @@ Extracts the focused coding agent's last response as clean Markdown and opens it
 
 - Mod folder: `mods/edit-last-reply/`
   - `mod.json`: `"place": "none"`, top popup overlay (`320x48`), and command palette entry.
-  - `main.js`: `View` using `herdr` (`appHome`, `checking`, `closeOverlay`, `exec`, `focused`, `home`, `notify`, `props`, `run`, `theme`) and `gpui-kit` / `gpui-base`.
+  - `main.js`: `View` using `herdr` (`appHome`, `checking`, `closeOverlay`, `exec`, `focused`, `home`, `notify`, `openOverlay`, `props`, `readTextFile`, `run`, `theme`) and `gpui-kit` / `gpui-base` (`v_flex`, `h_flex`, `InputState`, `Input`) for both launch extraction and the post-edit native GPUI action dialog.
   - `extract_reply.py`: Python 3 extractor using `hc get`, `/proc/<pid>/{stat,cmdline,environ,fd}`, structured JSONL parsing, and `hc read` fallback.
-  - `edit-session.sh`: Bash wrapper running the terminal editor and post-edit menu (`gum`, `wl-copy`, `hc send`).
+  - `edit-session.sh`: Bash wrapper running the terminal editor and handing off to Herdr's native dialog via `/tmp/herdr-edit-last-reply-pending.json` + `herdr-app do mod.open --name edit-last-reply` (with a plain terminal fallback if `herdr-app` is unavailable).
 - Keybinding: `keys.json` binds `"ctrl-a e"` in `"global"` to `"mod.open:edit-last-reply"`.
 
 ## Watch out
