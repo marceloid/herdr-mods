@@ -1,19 +1,23 @@
 {
   "place": "none",
-  "title": "Editar última resposta",
+  "title": "O que fazer com a resposta?",
   "overlay": {
-    "kind": "popup",
-    "frame": "none",
-    "at": "top",
-    "offset": -200,
-    "width": 1,
-    "height": 1
+    "kind": "dialog",
+    "width": 540,
+    "height": 492
   },
   "palette": [
     {
       "title": "Editar última resposta no editor",
-      "command": "mod.open",
-      "args": { "name": "edit-last-reply" },
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "argv": [
+          "sh",
+          "-c",
+          "exec \"${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/edit-last-reply/open-editor.sh\""
+        ]
+      },
       "words": "edit reply response nvim editor markdown copy send"
     }
   ]

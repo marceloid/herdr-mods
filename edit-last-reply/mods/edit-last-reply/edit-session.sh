@@ -54,7 +54,7 @@ Path(pending).write_text(
     encoding="utf-8",
 )
 PY
-  herdr-app do mod.open --name edit-last-reply-menu >/dev/null 2>&1 || true
+  herdr-app do mod.open --name edit-last-reply >/dev/null 2>&1 || true
   exit 0
 fi
 

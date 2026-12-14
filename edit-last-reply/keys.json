@@ -1,5 +1,15 @@
 {
   "global": {
-    "ctrl-a e": "mod.open:edit-last-reply"
+    "ctrl-a e": {
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "argv": [
+          "sh",
+          "-c",
+          "exec \"${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/edit-last-reply/open-editor.sh\""
+        ]
+      }
+    }
   }
 }

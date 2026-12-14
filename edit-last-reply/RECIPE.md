@@ -18,30 +18,25 @@ Extracts the focused coding agent's last response as clean Markdown and opens it
 
 ## How it behaves
 
-- Triggered by `ctrl-a e` (`mod.open:edit-last-reply`) or from the command palette (`"Editar última resposta no editor"`).
-- Captures the currently focused terminal (`focused().shown ?? focused().terminal`) and pane (`focused().pane`) immediately on open.
-- If no terminal is focused, displays a warning toast and closes without opening a split.
+- Triggered directly by `ctrl-a e` (`pane.split` with `direction: "right"` and `argv` running `open-editor.sh`) or from the command palette (`"Editar última resposta no editor"`), avoiding any intermediate launcher overlay or focus bounce on open.
+- `open-editor.sh` inspects `herdr-app ls` to locate the exact sibling pane that was split (`terminals[idx - 1]` relative to `$HC_TERMINAL_ID`), extracts the latest assistant response in-process via `extract_reply.py`, writes a temporary `.md` file in `/tmp`, and `exec`s `edit-session.sh` into the user's terminal editor.
 - Resolves the focused agent process tree from `hc get <terminal> --json` and extracts the latest assistant text response in priority order:
   - **Antigravity CLI (`agy`)**: finds the exact conversation UUID from `/proc/<pid>/fd` (`conversations/<uuid>.db` or `presence/<uuid>.lock`) and reads the latest non-empty `PLANNER_RESPONSE` from `~/.gemini/antigravity-cli/brain/<uuid>/.system_generated/logs/transcript_full.jsonl` (falling back to `transcript.jsonl`).
   - **Pi (`pi`)**: reads open session `.jsonl` FDs or newest `~/.pi/agent/sessions/<encoded-cwd>/*.jsonl`, joining `text` blocks from the last assistant message (skipping `thinking` and `toolCall`).
   - **Claude Code (`claude`)**: checks `CLAUDE_CONFIG_DIR` from `/proc/<pid>/environ` or `~/.claude`, open FDs, or `projects/<encoded-cwd>/*.jsonl`, joining `text` blocks from the last assistant message.
   - **Codex (`codex`)**: checks `CODEX_HOME` from `/proc/<pid>/environ` or `~/.codex`, open FDs, or `sessions/**/*.jsonl` matching `session_meta.payload.cwd`, extracting `agent_message` or assistant `output_text`.
   - **Universal fallback**: runs `hc read --lines 400 <terminal>` (also used for remote terminals and non-agent shells).
-- Writes the extracted text to a temporary `.md` file in `/tmp` and opens the split via `pane.split { direction: "right", pane, argv }` (or `terminal.open { place: "right", ... }` for layout terminal blocks).
-- The temporary file is removed on exit; when the wrapper script exits, the split pane closes automatically and focus returns to the agent pane.
+- When the editor exits, `edit-session.sh` writes `/tmp/herdr-edit-last-reply-pending.json` (with the edited text inline) and calls `herdr-app do mod.open --name edit-last-reply` right before exiting, so the split closes behind the dimmed dialog and focus returns cleanly once the user picks an action.
 
 ## Built from
 
-- Mod folders:
-  - `mods/edit-last-reply/` (launcher):
-    - `mod.json`: `"place": "none"`, off-screen 1x1 popup, and command palette entry.
-    - `main.js`: `View` that captures focused terminal/pane, runs `extract_reply.py`, and opens `edit-session.sh` in a right split.
-    - `extract_reply.py`: Python 3 extractor using `hc get`, `/proc/<pid>/{stat,cmdline,environ,fd}`, structured JSONL parsing, and `hc read` fallback.
-    - `edit-session.sh`: Bash wrapper running the terminal editor, writing `/tmp/herdr-edit-last-reply-pending.json` (with content inline), and calling `herdr-app do mod.open --name edit-last-reply-menu` right before exiting so the split closes behind the dimmed dialog without any popup swap.
-  - `mods/edit-last-reply-menu/` (post-edit native dialog):
-    - `mod.json`: `"place": "none"`, centered 540x492 `dialog` overlay.
-    - `main.js`: `View` using `gpui-kit` / `gpui-base` (`v_flex`, `h_flex`, `InputState`, `Input`) for the action menu and inline file-save input.
-- Keybinding: `keys.json` binds `"ctrl-a e"` in `"global"` to `"mod.open:edit-last-reply"`.
+- Single mod folder: `mods/edit-last-reply/`
+  - `mod.json`: `"place": "none"`, centered 540x492 `dialog` overlay, and command palette entry invoking `pane.split` directly.
+  - `main.js`: `View` using `gpui-kit` / `gpui-base` (`v_flex`, `h_flex`, `InputState`, `Input`) for the post-edit action dialog and inline file-save input.
+  - `open-editor.sh`: single-process launcher that finds the split's originating sibling pane, extracts the response in-process, and `exec`s `edit-session.sh`.
+  - `extract_reply.py`: Python 3 extractor using `hc get`, `/proc/<pid>/{stat,cmdline,environ,fd}`, structured JSONL parsing, and `hc read` fallback.
+  - `edit-session.sh`: Bash wrapper running the terminal editor and opening the native dialog right before exiting.
+- Keybinding: `keys.json` binds `"ctrl-a e"` in `"global"` directly to `pane.split` (`direction: "right"`).
 
 ## Watch out
 
