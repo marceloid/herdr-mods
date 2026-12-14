@@ -1,0 +1,13 @@
+# Herdr generated helper files inside mod folders
+**/gpui-kit.d.ts
+**/herdr.d.ts
+**/jsconfig.json
+**/*.error
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+*~
+__pycache__/
+*.pyc

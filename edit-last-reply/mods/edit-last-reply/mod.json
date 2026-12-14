@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "title": "Editar última resposta",
+  "overlay": {
+    "kind": "popup",
+    "at": "top",
+    "offset": 40,
+    "width": 320,
+    "height": 48
+  },
+  "palette": [
+    {
+      "title": "Editar última resposta no editor",
+      "command": "mod.open",
+      "args": { "name": "edit-last-reply" },
+      "words": "edit reply response nvim editor markdown copy send"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "global": {
+    "ctrl-a e": "mod.open:edit-last-reply"
+  }
+}
