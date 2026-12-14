@@ -5,9 +5,9 @@
     "kind": "popup",
     "frame": "none",
     "at": "top",
-    "offset": 40,
-    "width": 320,
-    "height": 48
+    "offset": -200,
+    "width": 1,
+    "height": 1
   },
   "palette": [
     {

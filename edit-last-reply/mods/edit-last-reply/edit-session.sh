@@ -30,13 +30,15 @@ if [[ ! -s "$TMP_FILE" ]]; then
   exit 0
 fi
 
-# Hand off to Herdr's native GPUI action dialog after this split closes
+# Hand off directly to Herdr's native dialog mod BEFORE exiting so the split
+# closes cleanly behind the dimmed backdrop (zero popup swap, zero resize flicker)
 if command -v herdr-app >/dev/null 2>&1; then
   python3 - "$PENDING_FILE" "$TMP_FILE" "$TARGET_TERMINAL" "$TARGET_PANE" "$TARGET_CWD" "$SOURCE_LABEL" <<'PY'
 import json, sys
 from pathlib import Path
 
 pending, tmp_file, terminal, pane, cwd, source = sys.argv[1:7]
+content = Path(tmp_file).read_text(encoding="utf-8", errors="replace")
 Path(pending).write_text(
     json.dumps(
         {
@@ -45,13 +47,14 @@ Path(pending).write_text(
             "pane": pane or None,
             "cwd": cwd,
             "source": source,
+            "content": content,
         },
         ensure_ascii=False,
     ),
     encoding="utf-8",
 )
 PY
-  setsid -f bash -c 'sleep 0.04; herdr-app do mod.open --name edit-last-reply >/dev/null 2>&1' </dev/null >/dev/null 2>&1 || true
+  herdr-app do mod.open --name edit-last-reply-menu >/dev/null 2>&1 || true
   exit 0
 fi
 

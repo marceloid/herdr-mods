@@ -32,11 +32,15 @@ Extracts the focused coding agent's last response as clean Markdown and opens it
 
 ## Built from
 
-- Mod folder: `mods/edit-last-reply/`
-  - `mod.json`: `"place": "none"`, top popup overlay (`320x48`), and command palette entry.
-  - `main.js`: `View` using `herdr` (`appHome`, `checking`, `closeOverlay`, `exec`, `focused`, `home`, `notify`, `openOverlay`, `props`, `readTextFile`, `run`, `theme`) and `gpui-kit` / `gpui-base` (`v_flex`, `h_flex`, `InputState`, `Input`) for both launch extraction and the post-edit native GPUI action dialog.
-  - `extract_reply.py`: Python 3 extractor using `hc get`, `/proc/<pid>/{stat,cmdline,environ,fd}`, structured JSONL parsing, and `hc read` fallback.
-  - `edit-session.sh`: Bash wrapper running the terminal editor and handing off to Herdr's native dialog via `/tmp/herdr-edit-last-reply-pending.json` + `herdr-app do mod.open --name edit-last-reply` (with a plain terminal fallback if `herdr-app` is unavailable).
+- Mod folders:
+  - `mods/edit-last-reply/` (launcher):
+    - `mod.json`: `"place": "none"`, off-screen 1x1 popup, and command palette entry.
+    - `main.js`: `View` that captures focused terminal/pane, runs `extract_reply.py`, and opens `edit-session.sh` in a right split.
+    - `extract_reply.py`: Python 3 extractor using `hc get`, `/proc/<pid>/{stat,cmdline,environ,fd}`, structured JSONL parsing, and `hc read` fallback.
+    - `edit-session.sh`: Bash wrapper running the terminal editor, writing `/tmp/herdr-edit-last-reply-pending.json` (with content inline), and calling `herdr-app do mod.open --name edit-last-reply-menu` right before exiting so the split closes behind the dimmed dialog without any popup swap.
+  - `mods/edit-last-reply-menu/` (post-edit native dialog):
+    - `mod.json`: `"place": "none"`, centered 540x492 `dialog` overlay.
+    - `main.js`: `View` using `gpui-kit` / `gpui-base` (`v_flex`, `h_flex`, `InputState`, `Input`) for the action menu and inline file-save input.
 - Keybinding: `keys.json` binds `"ctrl-a e"` in `"global"` to `"mod.open:edit-last-reply"`.
 
 ## Watch out
