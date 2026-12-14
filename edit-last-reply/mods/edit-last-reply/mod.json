@@ -3,6 +3,7 @@
   "title": "Editar última resposta",
   "overlay": {
     "kind": "popup",
+    "frame": "none",
     "at": "top",
     "offset": 40,
     "width": 320,

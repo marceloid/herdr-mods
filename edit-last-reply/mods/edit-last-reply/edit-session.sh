@@ -51,7 +51,7 @@ Path(pending).write_text(
     encoding="utf-8",
 )
 PY
-  setsid -f bash -c 'sleep 0.08; herdr-app do mod.open --name edit-last-reply >/dev/null 2>&1' </dev/null >/dev/null 2>&1 || true
+  setsid -f bash -c 'sleep 0.04; herdr-app do mod.open --name edit-last-reply >/dev/null 2>&1' </dev/null >/dev/null 2>&1 || true
   exit 0
 fi
 

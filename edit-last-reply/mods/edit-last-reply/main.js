@@ -41,6 +41,7 @@ export default class EditLastReply extends View {
     const p = props() ?? {};
     this.mode = p.mode === "menu" ? "menu" : "launch";
     this.statusText = "Extraindo última resposta…";
+    this.showLoading = false;
     this.handle = cx.focus_handle();
     this.selected = 0;
     this.saveMode = false;
@@ -113,6 +114,11 @@ export default class EditLastReply extends View {
           if (overlayId) closeOverlay(overlayId);
           return;
         }
+
+        cx.timer.after(220, (cx) => {
+          this.showLoading = true;
+          cx.notify();
+        });
 
         const modDir = `${appHome()}/mods/edit-last-reply`;
         const extractor = `${modDir}/extract_reply.py`;
@@ -235,9 +241,10 @@ export default class EditLastReply extends View {
   }
 
   restoreFocus() {
-    if (this.meta?.pane) {
+    const cur = focused();
+    if (this.meta?.pane && cur?.pane !== this.meta.pane) {
       run("pane.focus", { pane: this.meta.pane });
-    } else if (this.meta?.terminal) {
+    } else if (!this.meta?.pane && this.meta?.terminal && cur?.terminal !== this.meta.terminal) {
       run("pane.focus", { terminal: this.meta.terminal });
     }
   }
@@ -506,7 +513,6 @@ export default class EditLastReply extends View {
       const match = list.find((a) => a.num === k || a.key === k);
       if (match) {
         this.selected = list.indexOf(match);
-        cx.notify();
         this.runAction(match.id, cx);
         cx.stop_propagation();
       }
@@ -742,6 +748,7 @@ export default class EditLastReply extends View {
 
   render(cx) {
     if (this.mode === "menu") return this.renderMenu(cx);
+    if (!this.showLoading) return div();
     const t = theme();
     return h_flex()
       .id("edit-last-reply")
